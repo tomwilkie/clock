@@ -1,6 +1,6 @@
-# The clock face: the dial, the hands and the alarm circle. clock.yaml
-# includes it on the M5Stack Dial, and preview.yaml includes it on the host
-# with an SDL window, so both draw the same face.
+# The clock face: the dial, the hands, the alarm marker and the alarm
+# circle. clock.yaml includes it on the M5Stack Dial, and preview.yaml
+# includes it on the host with an SDL window, so both draw the same face.
 #
 # The including config must provide a time source with the ID passed in as
 # the time_id var, a datetime with ID alarm_time, and a display.
@@ -12,6 +12,10 @@ substitutions:
   centre: "120"
   secs_tip: "114"
   secs_tail: "16"
+  # Alarm marker, a short radial tick across the hour ring (radius 62),
+  # outside the hour numerals and inside the minute ticks.
+  alarm_inner: "55"
+  alarm_outer: "69"
 
 color:
   # The off-white lume of the dial's numerals, ticks, rings and hands.
@@ -192,6 +196,16 @@ lvgl:
             text: "12"
             x: 0
             y: -48
+        # The alarm marker sits on the hour ring at the alarm time, before
+        # the meter so the hands draw over it. update_minutes_hand places it.
+        - line:
+            id: alarm_marker
+            points:
+              - 0, 0
+              - 0, 0
+            line_width: 4
+            line_color: Red
+            line_rounded: true
         - meter:
             height: 100%
             width: 100%
@@ -350,6 +364,19 @@ script:
             static char alarm_buf[16];
             snprintf(alarm_buf, sizeof(alarm_buf), "Alarm\n%02d:%02d", alarm_time_var->hour, alarm_time_var->minute);
             return alarm_buf;
+      - lambda: |-
+          auto alarm = id(alarm_time);
+          const float angle = ((alarm->hour % 12) * 60 + alarm->minute) * (2.0f * M_PI / 720.0f);
+          const float s = sinf(angle), c = cosf(angle);
+          const int32_t in_x = lroundf(${centre} + ${alarm_inner} * s), in_y = lroundf(${centre} - ${alarm_inner} * c);
+          const int32_t out_x = lroundf(${centre} + ${alarm_outer} * s), out_y = lroundf(${centre} - ${alarm_outer} * c);
+          const int32_t x0 = std::min(in_x, out_x), y0 = std::min(in_y, out_y);
+          static lv_point_precise_t points[2];
+          points[0] = {in_x - x0, in_y - y0};
+          points[1] = {out_x - x0, out_y - y0};
+          lv_obj_t *marker = id(alarm_marker)->obj;
+          lv_obj_set_pos(marker, x0, y0);
+          lv_line_set_points(marker, points, 2);
 
   # Hide the alarm circle three seconds after the last turn of the dial.
   - id: hide_alarm_circle
