@@ -42,7 +42,7 @@ jobs:
           ota_password: ci-ota-password
           api_encryption_key: "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
           SECRETS
-      - uses: esphome/build-action@ae5408cdbc4f70692bf8e345c4982bca05a93667 # v8.1.0
+      - uses: esphome/build-action@1ea591a88df2ba3f54cdb205620eefea29400d2e # v8.2.0
         with:
           yaml-file: clock.yaml
           # renovate: datasource=docker depName=ghcr.io/esphome/esphome
