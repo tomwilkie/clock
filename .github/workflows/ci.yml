@@ -1,31 +1,39 @@
-name: ESPHome
+name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   format:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-go@v7.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: stable
+          go-version: "1.27.4"
           cache: false
-      - run: go install github.com/google/yamlfmt/cmd/yamlfmt@v0.21.0
+      - name: Install yamlfmt
+        env:
+          # renovate: datasource=github-releases depName=google/yamlfmt
+          YAMLFMT_VERSION: v0.21.0
+        run: go install "github.com/google/yamlfmt/cmd/yamlfmt@${YAMLFMT_VERSION}"
       - name: Check formatting (fix locally with `yamlfmt .`)
         run: yamlfmt -lint .
 
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Write placeholder secrets
         run: |
           cat > secrets.yaml <<'SECRETS'
@@ -34,6 +42,8 @@ jobs:
           ota_password: ci-ota-password
           api_encryption_key: "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
           SECRETS
-      - uses: esphome/build-action@v8.1.0
+      - uses: esphome/build-action@ae5408cdbc4f70692bf8e345c4982bca05a93667 # v8.1.0
         with:
           yaml-file: clock.yaml
+          # renovate: datasource=docker depName=ghcr.io/esphome/esphome
+          version: 2026.11.2
