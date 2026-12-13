@@ -1,5 +1,7 @@
 # Analogue Bedside Clock
 
+[![CI](https://github.com/tomwilkie/clock/actions/workflows/ci.yml/badge.svg)](https://github.com/tomwilkie/clock/actions/workflows/ci.yml)
+
 This project builds an analogue bedside clock out of a M5Stack Dial; the main purpose is to be able to set the time for an alarm routing in Home Assistant by twisting the dial.
 
 I have the alarm routine in Home Assistant slow fade up my bedsite lights, open the shutters, put on the air purifier and start the robot vacuum cleaners in the house.
