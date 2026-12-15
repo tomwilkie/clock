@@ -1,0 +1,33 @@
+# Network diagnostics for an Ethernet device. Included by debug.yaml.
+sensor:
+  - platform: template
+    name: "Link Speed"
+    icon: mdi:speedometer
+    unit_of_measurement: "Mbit/s"
+    device_class: data_rate
+    state_class: measurement
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      if (!ethernet::global_eth_component->is_connected()) return NAN;
+      return ethernet::global_eth_component->get_link_speed() == ETH_SPEED_100M ? 100 : 10;
+
+binary_sensor:
+  - platform: template
+    name: "Full Duplex"
+    entity_category: diagnostic
+    lambda: |-
+      return ethernet::global_eth_component->get_duplex_mode() == ETH_DUPLEX_FULL;
+
+text_sensor:
+  - platform: ethernet_info
+    ip_address:
+      name: "IP Address"
+      icon: mdi:ip-network-outline
+    dns_address:
+      name: "DNS Address"
+      entity_category: diagnostic
+    mac_address:
+      name: "MAC Address"
+      entity_category: diagnostic

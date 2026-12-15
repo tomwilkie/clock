@@ -1,0 +1,19 @@
+# Network diagnostics for a Wi-Fi device. Included by debug.yaml.
+sensor:
+  - platform: wifi_signal
+    name: "WiFi Signal dB"
+    id: wifi_signal_db
+    update_interval: 60s
+    entity_category: "diagnostic"
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: "IP Address"
+      icon: mdi:ip-network-outline
+    ssid:
+      name: "SSID"
+      icon: mdi:wifi
+    mac_address:
+      name: "MAC Address"
+      entity_category: diagnostic
