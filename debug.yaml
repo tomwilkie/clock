@@ -1,9 +1,21 @@
+# Shared diagnostics for every custom ESPHome device. The network sensors come
+# from debug-wifi.yaml or debug-ethernet.yaml. A wired device sets
+# `network: ethernet` in its substitutions.
+substitutions:
+  network: wifi
+
+packages:
+  wifi: !include
+    file: debug-wifi.yaml
+    condition: ${network == "wifi"}
+  ethernet: !include
+    file: debug-ethernet.yaml
+    condition: ${network == "ethernet"}
+
+# Supplies the Reboot Reason sensor below.
+debug:
+
 sensor:
-  - platform: wifi_signal
-    name: "WiFi Signal dB"
-    id: wifi_signal_db
-    update_interval: 60s
-    entity_category: "diagnostic"
   - platform: uptime
     name: "Uptime"
     disabled_by_default: false
@@ -32,13 +44,10 @@ binary_sensor:
     entity_category: diagnostic
 
 text_sensor:
-  - platform: wifi_info
-    ip_address:
-      name: "IP Address"
-      icon: mdi:ip-network-outline
-    ssid:
-      name: "SSID"
-      icon: mdi:wifi
+  - platform: debug
+    reset_reason:
+      name: "Reboot Reason"
+      entity_category: diagnostic
   - platform: version
     name: "Version"
     hide_timestamp: true
